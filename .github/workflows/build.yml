@@ -1,0 +1,64 @@
+name: Compiler et tester
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tests du comptage
+        run: swift test --package-path ScoreKit
+
+      - name: Projet Xcode
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Choisir une montre
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available | grep -i watch || true
+          ID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          devices = [d for r, l in json.load(sys.stdin)['devices'].items() if 'watchOS' in r for d in l]
+          devices.sort(key=lambda d: ('Series 11' in d['name'], '46mm' in d['name']), reverse=True)
+          print(devices[0]['udid'] if devices else '')")
+          test -n "$ID" || { echo 'Aucune montre simulée disponible'; exit 1; }
+          echo "WATCH_ID=$ID" >> "$GITHUB_ENV"
+
+      - name: Compilation et tests sur la montre simulée
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project BadScore.xcodeproj -scheme BadScore \
+            -destination "platform=watchOS Simulator,id=$WATCH_ID" \
+            -resultBundlePath Result.xcresult \
+            CODE_SIGNING_ALLOWED=NO | tee xcodebuild.log | grep -E "error:|warning:|Test Case|\*\*" || {
+              tail -80 xcodebuild.log; exit 1; }
+
+      - name: Captures d'écran
+        if: always()
+        run: |
+          mkdir -p captures
+          xcrun xcresulttool export attachments --path Result.xcresult --output-path captures || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures
+          path: |
+            captures
+            xcodebuild.log

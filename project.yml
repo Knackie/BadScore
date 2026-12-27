@@ -1,0 +1,68 @@
+name: BadScore
+options:
+  bundleIdPrefix: fr.knackie
+  deploymentTarget:
+    watchOS: "11.0"
+  createIntermediateGroups: true
+
+packages:
+  ScoreKit:
+    path: ScoreKit
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  BadScore:
+    type: application
+    platform: watchOS
+    sources: [BadScore]
+    dependencies:
+      - package: ScoreKit
+      - sdk: HealthKit.framework
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: BadScore
+        CFBundleDevelopmentRegion: fr
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        WKApplication: true
+        WKWatchOnly: true
+        WKBackgroundModes: [workout-processing]
+        NSHealthShareUsageDescription: Affiche ton rythme cardiaque et tes calories pendant le match.
+        NSHealthUpdateUsageDescription: Enregistre chaque match comme séance de badminton.
+        ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: Generated/BadScore.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.knackie.badscore.watchkitapp
+        TARGETED_DEVICE_FAMILY: "4"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+
+  BadScoreUITests:
+    type: bundle.ui-testing
+    platform: watchOS
+    sources: [BadScoreUITests]
+    dependencies:
+      - target: BadScore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.knackie.badscore.uitests
+        GENERATE_INFOPLIST_FILE: true
+        TARGETED_DEVICE_FAMILY: "4"
+        TEST_TARGET_NAME: BadScore
+
+schemes:
+  BadScore:
+    build:
+      targets:
+        BadScore: all
+    test:
+      targets: [BadScoreUITests]
