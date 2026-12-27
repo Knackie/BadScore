@@ -7,7 +7,7 @@ final class ScoreUITests: XCTestCase {
     override func setUp() async throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-uitest", "-playTo21", "NO"]
+        app.launchArguments = ["-uitest", "-reset", "-playTo21", "NO"]
         app.launch()
     }
 
@@ -73,6 +73,36 @@ final class ScoreUITests: XCTestCase {
         tap("plus-me")
         tap("next")
         assertScore("me", "0")
+    }
+
+    /// Fermer l'app en plein match ne perd rien.
+    func testLeMatchReprendApresFermeture() {
+        tap("serve-opponent")
+        tap("plus-me", times: 3)
+        tap("plus-opponent", times: 2)
+        app.terminate()
+
+        app.launchArguments = ["-uitest", "-playTo21", "NO"]
+        app.launch()
+        XCTAssertTrue(element("plus-me").waitForExistence(timeout: 10))
+        assertScore("me", "3")
+        assertScore("opponent", "2")
+    }
+
+    func testArreterRangeLeMatchDansLHistorique() {
+        tap("serve-me")
+        tap("plus-me", times: 15)
+        tap("next")
+        tap("plus-opponent", times: 4)
+        tap("menu")
+        capture("6-menu")
+        tap("stop")
+        XCTAssertTrue(element("serve-me").waitForExistence(timeout: 10))
+        app.swipeUp()
+        capture("7-accueil-bas")
+        app.buttons["Historique"].tap()
+        XCTAssertTrue(app.staticTexts["15-0  (0-4)"].waitForExistence(timeout: 5))
+        capture("8-historique")
     }
 
     /// La zone -1 occupe environ 20 % du bas de l'écran.

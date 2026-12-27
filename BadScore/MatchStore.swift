@@ -29,16 +29,19 @@ final class MatchStore {
     private(set) var startedAt: Date?
     private(set) var history: [MatchResult] = []
 
-    private let fileURL: URL?
+    private let fileURL: URL
 
-    /// `fileURL` nil : rien n'est lu ni écrit (tests d'interface).
-    init(fileURL: URL?) {
+    init(fileURL: URL) {
         self.fileURL = fileURL
         load()
     }
 
     static var defaultFileURL: URL {
         URL.documentsDirectory.appending(path: "badscore.json")
+    }
+
+    static var uiTestFileURL: URL {
+        URL.documentsDirectory.appending(path: "uitest.json")
     }
 
     // MARK: Déroulement
@@ -103,8 +106,7 @@ final class MatchStore {
     // MARK: Sauvegarde
 
     private func load() {
-        guard let fileURL,
-              let data = try? Data(contentsOf: fileURL),
+        guard let data = try? Data(contentsOf: fileURL),
               let saved = try? JSONDecoder().decode(Saved.self, from: data)
         else { return }
         current = saved.current
@@ -113,7 +115,6 @@ final class MatchStore {
     }
 
     private func save() {
-        guard let fileURL else { return }
         let saved = Saved(current: current, startedAt: startedAt, history: history)
         do {
             try JSONEncoder().encode(saved).write(to: fileURL, options: .atomic)

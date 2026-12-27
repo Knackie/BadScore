@@ -6,8 +6,13 @@ struct BadScoreApp: App {
     private let workout: WorkoutManager
 
     init() {
-        let isUITest = ProcessInfo.processInfo.arguments.contains("-uitest")
-        _store = State(initialValue: MatchStore(fileURL: isUITest ? nil : MatchStore.defaultFileURL))
+        let arguments = ProcessInfo.processInfo.arguments
+        let isUITest = arguments.contains("-uitest")
+        let fileURL = isUITest ? MatchStore.uiTestFileURL : MatchStore.defaultFileURL
+        if arguments.contains("-reset"), isUITest {
+            try? FileManager.default.removeItem(at: fileURL)
+        }
+        _store = State(initialValue: MatchStore(fileURL: fileURL))
         workout = WorkoutManager(isEnabled: !isUITest)
     }
 

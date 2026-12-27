@@ -13,17 +13,21 @@ struct ScoreView: View {
     var body: some View {
         if let match = store.current {
             GeometryReader { geometry in
-                let fullHeight = geometry.size.height
-                    + geometry.safeAreaInsets.top + geometry.safeAreaInsets.bottom
+                let insets = geometry.safeAreaInsets
+                let fullWidth = geometry.size.width + insets.leading + insets.trailing
+                let fullHeight = geometry.size.height + insets.top + insets.bottom
                 VStack(spacing: 2) {
                     header(match)
-                        .frame(height: max(geometry.safeAreaInsets.top, 28))
+                        .frame(height: max(insets.top - 10, 30))
                     middle(match)
                         .frame(maxHeight: .infinity)
                     minusBar(match)
                         .frame(height: fullHeight * minusShare)
                 }
-                .ignoresSafeArea()
+                // Occupe tout l'écran, bords compris : `ignoresSafeArea` laisse
+                // ici une marge en bas qui agrandit la zone -1.
+                .frame(width: fullWidth, height: fullHeight)
+                .offset(x: -insets.leading, y: -insets.top)
             }
             .background(.black)
             .sheet(isPresented: $showsMenu) {
@@ -121,7 +125,7 @@ private struct ScoreHalfLabel: View {
             Text(side.shortName)
                 .font(.caption.weight(.semibold))
             Text("\(match.score(side))")
-                .font(.system(size: 64, weight: .bold, design: .rounded).monospacedDigit())
+                .font(.system(size: 76, weight: .bold, design: .rounded).monospacedDigit())
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
                 .contentTransition(.numericText())
