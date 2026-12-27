@@ -95,6 +95,8 @@ final class ScoreUITests: XCTestCase {
         tap("next")
         tap("plus-opponent", times: 4)
         tap("menu")
+        XCTAssertTrue(element("stop").waitForExistence(timeout: 5))
+        sleep(1)
         capture("6-menu")
         tap("stop")
         XCTAssertTrue(element("serve-me").waitForExistence(timeout: 10))

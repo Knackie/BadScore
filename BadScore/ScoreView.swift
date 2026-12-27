@@ -103,7 +103,7 @@ struct ScoreView: View {
                         .font(.title3.weight(.bold).monospacedDigit())
                         .foregroundStyle(match.score(side) == 0 ? .secondary : .primary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(side.color.opacity(0.4))
+                        .background(side.color.opacity(0.4), ignoresSafeAreaEdges: [])
                         .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
@@ -140,7 +140,7 @@ private struct ScoreHalfLabel: View {
         }
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(side.color)
+        .background(side.color, ignoresSafeAreaEdges: [])
         .contentShape(.rect)
     }
 }
